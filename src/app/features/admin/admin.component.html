@@ -1,0 +1,149 @@
+<section class="admin-page">
+  <div class="admin-header">
+    <div class="container admin-header-inner">
+      <div class="admin-brand">
+        <img src="/logo.jpeg" alt="مزاد كناري" class="admin-logo" />
+        <div>
+          <h1>لوحة الإدارة</h1>
+          <p>مزاد كناري — إدارة المزادات والموافقات</p>
+        </div>
+      </div>
+      <a routerLink="/" class="btn btn-outline">← العودة للموقع</a>
+    </div>
+  </div>
+
+  <div class="container admin-body">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon">🔨</span>
+        <div>
+          <strong>{{ stats.activeAuctions }}</strong>
+          <span>مزاد نشط</span>
+        </div>
+      </div>
+      <div class="stat-card pending">
+        <span class="stat-icon">⏳</span>
+        <div>
+          <strong>{{ stats.pendingApproval }}</strong>
+          <span>بانتظار الموافقة</span>
+        </div>
+      </div>
+      <div class="stat-card revenue">
+        <span class="stat-icon">💰</span>
+        <div>
+          <strong>{{ stats.totalRevenue | omrCurrency }}</strong>
+          <span>إجمالي الإيرادات</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">📊</span>
+        <div>
+          <strong>{{ stats.totalBids }}</strong>
+          <span>إجمالي المزايدات</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <!-- Auctions Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>إدارة المزادات</h2>
+          <span class="panel-badge">{{ auctions().length }} مزاد</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المزاد</th>
+                <th>الجهة</th>
+                <th>سعر البداية</th>
+                <th>المزايدات</th>
+                <th>الحالة</th>
+                <th>ينتهي</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of auctions(); track row.id) {
+                <tr>
+                  <td><strong>{{ row.title }}</strong></td>
+                  <td>{{ row.organization }}</td>
+                  <td>{{ row.startPrice | omrCurrency }}</td>
+                  <td>{{ row.bids }}</td>
+                  <td>
+                    <span class="status" [class]="'status-' + row.status">
+                      {{ statusLabel(row.status) }}
+                    </span>
+                  </td>
+                  <td class="timer-cell">{{ row.endDate | timeLeft }}</td>
+                  <td>
+                    @if (row.status === 'pending') {
+                      <div class="actions">
+                        <button type="button" class="btn-sm approve" (click)="approve(row.id)">✓ اعتماد</button>
+                        <button type="button" class="btn-sm reject" (click)="reject(row.id)">✕ رفض</button>
+                      </div>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="panel chart-panel">
+        <div class="panel-header">
+          <h2>تقرير الأرباح</h2>
+          <span class="growth">+{{ stats.monthlyGrowth }}%</span>
+        </div>
+        <div class="chart">
+          @for (bar of chartBars; track bar.month) {
+            <div class="bar-group">
+              <div class="bar" [style.height.%]="bar.value"></div>
+              <span>{{ bar.month }}</span>
+            </div>
+          }
+        </div>
+        <div class="chart-summary">
+          <div>
+            <span>هذا الشهر</span>
+            <strong>{{ 95800 | omrCurrency }}</strong>
+          </div>
+          <div>
+            <span>الشهر الماضي</span>
+            <strong>{{ 80900 | omrCurrency }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <div class="action-card">
+        <span>👥</span>
+        <h3>إدارة المستخدمين</h3>
+        <p>عرض وتعديل حسابات المستخدمين والأدوار</p>
+      </div>
+      <div class="action-card">
+        <span>📢</span>
+        <h3>إدارة الإعلانات</h3>
+        <p>تحديد مدة وترتيب الإعلانات المدفوعة</p>
+      </div>
+      <div class="action-card">
+        <span>💳</span>
+        <h3>إدارة المدفوعات</h3>
+        <p>متابعة العربونات والاستردادات</p>
+      </div>
+      <div class="action-card">
+        <span>📋</span>
+        <h3>تقارير المزادات</h3>
+        <p>تصدير تقارير تفصيلية للمزادات</p>
+      </div>
+    </div>
+  </div>
+</section>

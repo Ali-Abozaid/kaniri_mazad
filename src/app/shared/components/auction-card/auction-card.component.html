@@ -1,0 +1,32 @@
+<a [routerLink]="['/auctions', auction.id]" class="auction-card" [class.compact]="compact">
+  <div class="card-image">
+    <img [src]="auction.images[0]" [alt]="auction.title" loading="lazy" />
+    @if (auction.status === 'ending_soon') {
+      <span class="badge badge-urgent">ينتهي قريباً</span>
+    } @else if (auction.status === 'active') {
+      <span class="badge badge-live">
+        <span class="pulse"></span>
+        مباشر
+      </span>
+    }
+  </div>
+  <div class="card-body">
+    <span class="org">{{ auction.organization }}</span>
+    <h3>{{ auction.title }}</h3>
+    <p class="subtitle">{{ auction.subtitle }}</p>
+    <div class="card-stats">
+      <div>
+        <span class="label">السعر الحالي</span>
+        <span class="price">{{ auction.currentPrice | omrCurrency }}</span>
+      </div>
+      <div class="countdown">
+        <span class="label">الوقت المتبقي</span>
+        <span class="timer">{{ auction.endDate | timeLeft }}</span>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span>{{ auction.bidCount }} مزايدة</span>
+      <span class="cta">شارك ←</span>
+    </div>
+  </div>
+</a>

@@ -1,0 +1,29 @@
+<header class="navbar">
+  <div class="navbar-inner container">
+    <a routerLink="/" class="brand">
+      <img src="/logo.jpeg" alt="مزاد كناري" class="brand-logo" />
+      <div class="brand-text">
+        <span class="brand-name">مزاد <strong>كناري</strong></span>
+        <span class="brand-tagline">منصة مزادات رقمية عمانية</span>
+      </div>
+    </a>
+
+    <nav class="nav-links">
+      @for (link of navLinks; track link.path) {
+        <a
+          [routerLink]="link.path"
+          [fragment]="link.fragment"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+        >
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="nav-actions">
+      <a routerLink="/auctions/1" class="btn btn-outline">تسجيل الدخول</a>
+      <a routerLink="/auctions/1" class="btn btn-primary">شارك في المزاد</a>
+    </div>
+  </div>
+</header>

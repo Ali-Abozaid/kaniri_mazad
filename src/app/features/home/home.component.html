@@ -1,0 +1,181 @@
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg">
+    @for (slide of heroSlides; track slide.title; let i = $index) {
+      <div
+        class="hero-slide"
+        [class.active]="i === activeSlide"
+        [style.background-image]="'url(' + slide.image + ')'"
+      ></div>
+    }
+    <div class="hero-overlay"></div>
+  </div>
+
+  <div class="container hero-content">
+    <div class="hero-logo-wrap">
+      <img src="/logo.jpeg" alt="مزاد كناري" class="hero-logo" />
+    </div>
+    <div class="hero-text">
+      <span class="hero-badge">🇴🇲 منصة عُمانية موثوقة</span>
+      <h1>{{ heroSlides[activeSlide].title }}</h1>
+      <p>{{ heroSlides[activeSlide].subtitle }}</p>
+      <div class="hero-actions">
+        <a [routerLink]="heroSlides[activeSlide].link" class="btn btn-primary btn-lg">
+          {{ heroSlides[activeSlide].cta }}
+        </a>
+        <a routerLink="/admin" class="btn btn-ghost btn-lg">لوحة الإدارة</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>24+</strong><span>مزاد نشط</span></div>
+        <div><strong>892</strong><span>مزايدة</span></div>
+        <div><strong>458K</strong><span>ر.ع. حجم التداول</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-dots">
+    @for (slide of heroSlides; track slide.title; let i = $index) {
+      <button
+        type="button"
+        class="dot"
+        [class.active]="i === activeSlide"
+        (click)="goToSlide(i)"
+        [attr.aria-label]="'شريحة ' + (i + 1)"
+      ></button>
+    }
+  </div>
+</section>
+
+<!-- Live Auctions -->
+<section class="section" id="live-auctions">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag live-tag"><span class="pulse"></span> مباشر الآن</span>
+        <h2>المزادات الحية</h2>
+        <p>شارك في المزادات النشطة وادفع العربون للمزايدة</p>
+      </div>
+      <a routerLink="/auctions/1" class="btn btn-outline">عرض الكل</a>
+    </div>
+    <div class="grid-3">
+      @for (auction of liveAuctions; track auction.id) {
+        <app-auction-card [auction]="auction" />
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Ending Soon -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag urgent-tag">⏰ ينتهي قريباً</span>
+        <h2>مزادات تنتهي قريباً</h2>
+        <p>لا تفوّت الفرصة — الوقت ينفد!</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      @for (auction of endingSoon; track auction.id) {
+        <app-auction-card [auction]="auction" />
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Latest Cars -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">🚗 أحدث الإضافات</span>
+        <h2>أحدث السيارات</h2>
+      </div>
+    </div>
+    <div class="grid-4">
+      @for (auction of allAuctions; track auction.id) {
+        <a [routerLink]="['/auctions', auction.id]" class="car-mini">
+          <img [src]="auction.images[0]" [alt]="auction.title" loading="lazy" />
+          <div class="car-mini-body">
+            <h4>{{ auction.title }}</h4>
+            <span class="price">{{ auction.currentPrice | omrCurrency }}</span>
+          </div>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Direct Sales -->
+<section class="section section-alt" id="direct-sales">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">🏷️ بيع مباشر</span>
+        <h2>البيع المباشر</h2>
+        <p>منتجات معتمدة من الأفراد — عقارات، أثاث، أجهزة وأكثر</p>
+      </div>
+    </div>
+    <div class="grid-4">
+      @for (item of directListings; track item.id) {
+        <div class="listing-card">
+          <div class="listing-image">
+            <img [src]="item.image" [alt]="item.title" loading="lazy" />
+            <span class="listing-cat">{{ item.category }}</span>
+          </div>
+          <div class="listing-body">
+            <h4>{{ item.title }}</h4>
+            <p>{{ item.seller }} · {{ item.location }}</p>
+            <span class="price">{{ item.price | omrCurrency }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Featured Ads -->
+<section class="section promo-section">
+  <div class="container">
+    <div class="promo-banner">
+      <img src="/logo.jpeg" alt="" class="promo-logo" />
+      <div>
+        <h2>إعلانات مميزة</h2>
+        <p>روّج لسلعتك أو مزادك في الصفحة الرئيسية — يحدد الأدمن المدة والترتيب</p>
+      </div>
+      <a routerLink="/admin" class="btn btn-primary">اطلب إعلاناً</a>
+    </div>
+  </div>
+</section>
+
+<!-- Organizations -->
+<section class="section">
+  <div class="container">
+    <div class="section-header centered">
+      <span class="section-tag">🏛️ جهات مشاركة</span>
+      <h2>الجهات الحكومية والخاصة</h2>
+      <p>مزادات معتمدة من جهات موثوقة في سلطنة عُمان</p>
+    </div>
+    <div class="org-grid">
+      @for (org of organizations; track org.id) {
+        <div class="org-card">
+          <img [src]="org.logo" [alt]="org.name" />
+          <h4>{{ org.name }}</h4>
+          <span>{{ org.auctionCount }} مزاد</span>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section cta-section">
+  <div class="container">
+    <div class="cta-box">
+      <img src="/logo.jpeg" alt="مزاد كناري" class="cta-logo" />
+      <h2>جاهز للمشاركة؟</h2>
+      <p>سجّل حسابك، ادفع العربون، وابدأ المزايدة على أفضل السيارات والأصول</p>
+      <a routerLink="/auctions/1" class="btn btn-primary btn-lg">جرّب المزاد الآن ←</a>
+    </div>
+  </div>
+</section>

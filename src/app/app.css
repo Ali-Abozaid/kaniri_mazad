@@ -1,0 +1,7 @@
+.main-content {
+  min-height: calc(100vh - 160px);
+}
+
+.main-content.admin-layout {
+  min-height: 100vh;
+}

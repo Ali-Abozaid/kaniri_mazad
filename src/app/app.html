@@ -1,0 +1,9 @@
+@if (!(isAdmin$ | async)) {
+  <app-navbar />
+}
+<main class="main-content" [class.admin-layout]="isAdmin$ | async">
+  <router-outlet />
+</main>
+@if (!(isAdmin$ | async)) {
+  <app-footer />
+}

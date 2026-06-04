@@ -1,0 +1,165 @@
+@if (auction) {
+  <section class="auction-page">
+    <div class="container">
+      <nav class="breadcrumb">
+        <a routerLink="/">الرئيسية</a>
+        <span>/</span>
+        <span>المزادات</span>
+        <span>/</span>
+        <span>{{ auction.title }}</span>
+      </nav>
+
+      <div class="auction-grid">
+        <!-- Gallery -->
+        <div class="gallery">
+          <div class="main-image">
+            <img [src]="auction.images[activeImage]" [alt]="auction.title" />
+            <span class="live-badge">
+              <span class="pulse"></span>
+              مزاد مباشر
+            </span>
+          </div>
+          <div class="thumbs">
+            @for (img of auction.images; track img; let i = $index) {
+              <button
+                type="button"
+                class="thumb"
+                [class.active]="i === activeImage"
+                (click)="selectImage(i)"
+              >
+                <img [src]="img" [alt]="auction.title" />
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Bidding Panel -->
+        <div class="bid-panel">
+          <img src="/logo.jpeg" alt="" class="panel-logo" />
+          <span class="org">{{ auction.organization }}</span>
+          <h1>{{ auction.title }}</h1>
+          <p class="subtitle">{{ auction.subtitle }}</p>
+
+          <div class="countdown-box">
+            <span class="countdown-label">⏱ الوقت المتبقي</span>
+            <span class="countdown-value">{{ auction.endDate | timeLeft }}</span>
+          </div>
+
+          <div class="price-box">
+            <div>
+              <span class="label">السعر الحالي</span>
+              <span class="current-price">{{ ((currentPrice$ | async) ?? auction.currentPrice) | omrCurrency }}</span>
+            </div>
+            <div>
+              <span class="label">سعر البداية</span>
+              <span>{{ auction.startPrice | omrCurrency }}</span>
+            </div>
+            <div>
+              <span class="label">القيمة التقديرية</span>
+              <span>{{ auction.estimatedValue | omrCurrency }}</span>
+            </div>
+          </div>
+
+          <div class="deposit-info">
+            <span>💳 عربون المشاركة ({{ auction.depositPercent }}%)</span>
+            <strong>{{ depositAmount | omrCurrency }}</strong>
+          </div>
+
+          @if (!(ended$ | async)) {
+            @if (!depositPaid) {
+              <button
+                type="button"
+                class="btn btn-primary btn-block btn-lg"
+                [disabled]="payingDeposit"
+                (click)="payDeposit()"
+              >
+                @if (payingDeposit) {
+                  <span class="spinner"></span> جاري الدفع...
+                } @else {
+                  ادفع العربون للمشاركة
+                }
+              </button>
+              <p class="hint">لا يمكن المزايدة إلا بعد دفع العربون إلكترونياً</p>
+            } @else {
+              <div class="bid-form">
+                <label>مبلغ مزايدتك</label>
+                <div class="bid-input-row">
+                  <input
+                    type="number"
+                    [(ngModel)]="bidAmount"
+                    [min]="((currentPrice$ | async) ?? auction.currentPrice) + minIncrement"
+                    step="50"
+                  />
+                  <button type="button" class="btn btn-primary" (click)="placeBid()">
+                    زايد الآن 🔨
+                  </button>
+                </div>
+                <p class="hint">الحد الأدنى للزيادة: {{ minIncrement | omrCurrency }}</p>
+              </div>
+              <div class="deposit-paid-badge">✅ تم دفع العربون — يمكنك المزايدة</div>
+            }
+          } @else {
+            <div class="ended-badge">⏹ انتهى المزاد</div>
+          }
+
+          <!-- Specs -->
+          <div class="specs">
+            <h3>المواصفات</h3>
+            <div class="specs-grid">
+              @for (spec of auction.specs; track spec.label) {
+                <div class="spec-item">
+                  <span>{{ spec.label }}</span>
+                  <strong>{{ spec.value }}</strong>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Bids Feed -->
+      <div class="bids-section">
+        <div class="bids-header">
+          <h2>📊 سجل المزايدات المباشر</h2>
+          <span class="live-indicator"><span class="pulse"></span> يتحدّث لحظياً</span>
+        </div>
+        <div class="bids-list">
+          @for (bid of (bids$ | async); track bid.id) {
+            <div class="bid-row" [class.is-you]="bid.isYou" [class.is-new]="$first">
+              <div class="bidder">
+                @if (bid.isYou) {
+                  <span class="you-badge">أنت</span>
+                }
+                {{ bid.bidderName }}
+              </div>
+              <div class="bid-amount">{{ bid.amount | omrCurrency }}</div>
+              <div class="bid-time">{{ bid.createdAt | date: 'HH:mm:ss' }}</div>
+            </div>
+          } @empty {
+            <p class="empty">لا توجد مزايدات بعد — كن الأول!</p>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Win Modal -->
+  @if (showWinModal) {
+    <div class="modal-overlay" (click)="closeWinModal()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <img src="/logo.jpeg" alt="مزاد كناري" class="modal-logo" />
+        <div class="confetti">🎉</div>
+        <h2>مبروك! فزت بالمزاد</h2>
+        <p>تم حجز <strong>{{ auction.title }}</strong> لك</p>
+        <p class="modal-price">السعر النهائي: {{ (currentPrice$ | async)! | omrCurrency }}</p>
+        <p class="modal-note">سيتواصل معك فريق الإدارة لاستكمال الإجراءات وتوقيع العقد</p>
+        <button type="button" class="btn btn-primary btn-lg" (click)="closeWinModal()">حسناً</button>
+      </div>
+    </div>
+  }
+} @else {
+  <div class="container not-found">
+    <h2>المزاد غير موجود</h2>
+    <a routerLink="/" class="btn btn-primary">العودة للرئيسية</a>
+  </div>
+}
